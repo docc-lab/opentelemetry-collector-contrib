@@ -1,0 +1,31 @@
+# The arena receiver in forward mode for a 256 MiB agent container: arena 70 % of the container, LP refused at 50 %
+# until the size ratio is known, then a checkpoint band of 10 % x max(1, r). The same settings as sizeratio.yaml.
+receivers:
+  priorityarena:
+    grpc:
+      endpoint: 0.0.0.0:14317
+    memory_percentage: 70
+    lp_percentage: 50
+    checkpoint_reserve_percentage: 10
+    forward:
+      endpoint: 10.10.1.3:14317
+exporters:
+  nop: {}
+service:
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      readers:
+      - pull:
+          exporter:
+            prometheus:
+              host: 0.0.0.0
+              port: 18888
+  pipelines:
+    traces:
+      receivers:
+      - priorityarena
+      exporters:
+      - nop

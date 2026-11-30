@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tomislav-RetCtx: build bin/prioritycol (see builder-config.yaml). The builder resolves some core
+# Build bin/prioritycol (see builder-config.yaml). The builder resolves some core
 # modules to released versions older than the pre-release pdata contrib uses; they are pinned
 # to the versions cmd/otelcontribcol resolves, then the binary is compiled.
 set -euo pipefail

@@ -1,0 +1,16 @@
+type: priorityarena
+
+status:
+  class: receiver
+  stability:
+    development: [traces]
+  distributions: [contrib]
+  codeowners:
+    active: []
+
+tests:
+  config:
+    grpc:
+      endpoint: 127.0.0.1:0
+    memory_mib: 8
+    mmap: false

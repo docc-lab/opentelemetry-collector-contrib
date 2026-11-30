@@ -1,7 +1,7 @@
-# Tomislav-RetCtx: a small collector with the components the priority pipelines use, for
+# A small collector with the components the priority pipelines use, for
 # comparing them on identical binaries (old: priorityotlp -> priority -> batch -> priority/queue
 # -> otlp; new: priorityarena). Build with ./build.sh; see the README in
-# processor/priorityprocessor/priorityarenareceiver.
+# receiver/priorityarenareceiver.
 dist:
   module: github.com/open-telemetry/opentelemetry-collector-contrib/cmd/prioritycol
   name: prioritycol
@@ -18,8 +18,7 @@ receivers:
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/configdiscoveryreceiver v0.139.0
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/priorityprocessor v0.139.0
     import: github.com/open-telemetry/opentelemetry-collector-contrib/processor/priorityprocessor/priorityotlpreceiver
-  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/priorityprocessor v0.139.0
-    import: github.com/open-telemetry/opentelemetry-collector-contrib/processor/priorityprocessor/priorityarenareceiver
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/priorityarenareceiver v0.139.0
 
 processors:
   - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.139.1-0.20251106125304-a6a176660925
@@ -33,6 +32,7 @@ exporters:
 
 replaces:
   - github.com/open-telemetry/opentelemetry-collector-contrib => ../..
+  - github.com/open-telemetry/opentelemetry-collector-contrib/receiver/priorityarenareceiver => ../../receiver/priorityarenareceiver
   - github.com/open-telemetry/opentelemetry-collector-contrib/cmd/codecovgen => ../../cmd/codecovgen
   - github.com/open-telemetry/opentelemetry-collector-contrib/cmd/golden => ../../cmd/golden
   - github.com/open-telemetry/opentelemetry-collector-contrib/cmd/opampsupervisor => ../../cmd/opampsupervisor
