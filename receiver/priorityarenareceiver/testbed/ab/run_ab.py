@@ -25,6 +25,7 @@ ENV = {
     'adaptive': {'GOMEMLIMIT': '40MiB'},   # the same receiver settings as sizeratio
     'sizeratio': {'GOMEMLIMIT': '40MiB'},  # the band sized by the checkpoint/LP span size ratio
     'gwpipe': {'GOMEMLIMIT': '60MiB'},     # pipeline mode (gateway) into a nop exporter
+    'standard': {'GOMEMLIMIT': '204MiB'},  # memory_limiter, batch, exporter queue; no classes (80 % of the container)
 }
 SCENARIOS = {
     # name: (load steps, sink capacity steps)

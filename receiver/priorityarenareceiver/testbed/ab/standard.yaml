@@ -1,0 +1,57 @@
+# A standard collector for the same container, with no distinction between checkpoints and other spans: OTLP receiver,
+# memory_limiter, batch and the OTLP exporter with its default sending queue (1,000 requests) and retry (5 s doubling to
+# 30 s, given up after 300 s). memory_limiter as in the collector's Helm chart (check every 5 s, limit 80 %, spike 25 %),
+# with GOMEMLIMIT at 80 % of the container. The class header is carried through batch only so the sink can count spans
+# per class; admission and drops are class-blind. No compression, as in the arena's forward mode.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:14317
+        include_metadata: true
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  batch:
+    metadata_keys:
+    - bridges-priority
+    metadata_cardinality_limit: 8
+exporters:
+  otlp:
+    endpoint: 10.10.1.3:14317
+    tls:
+      insecure: true
+    auth:
+      authenticator: headers_setter
+    compression: none
+extensions:
+  headers_setter:
+    headers:
+    - action: upsert
+      key: bridges-priority
+      from_context: bridges-priority
+service:
+  extensions:
+  - headers_setter
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      readers:
+      - pull:
+          exporter:
+            prometheus:
+              host: 0.0.0.0
+              port: 18888
+  pipelines:
+    traces:
+      receivers:
+      - otlp
+      processors:
+      - memory_limiter
+      - batch
+      exporters:
+      - otlp
