@@ -28,6 +28,9 @@ echo "🔵 INFO: Target registry: ${REGISTRY}"
 echo "🔵 INFO: Building Docker image..."
 make docker-otelcontribcol
 
+# Package init failures are invisible to `go build`; fail before publishing.
+docker run --rm "${IMAGE_NAME}" --version
+
 echo "🔵 INFO: Tagging image for registry..."
 docker tag ${IMAGE_NAME} ${FULL_IMAGE_NAME}
 
@@ -41,4 +44,4 @@ echo "🔵 INFO: Image digest: $(docker images ${FULL_IMAGE_NAME} --format '{{.D
 echo "🔵 INFO: Image details:"
 docker images ${FULL_IMAGE_NAME} --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}\t{{.CreatedAt}}"
 
-echo "🔵 INFO: Build and push completed successfully! 🎉" 
+echo "🔵 INFO: Build and push completed successfully! 🎉"

@@ -288,3 +288,5 @@ providers:
 # file before passing it to OCB, to ensure that local versions are used for all
 # Contrib modules.
 replaces:
+  # ASAP's legacy JOSE dependency registers invalid crypto.Hash(0) at init.
+  - github.com/SermoDigital/jose => ../../third_party/sermodigital-jose
