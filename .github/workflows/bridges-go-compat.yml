@@ -22,5 +22,11 @@ jobs:
         working-directory: third_party/sermodigital-jose
       - run: go test ./...
         working-directory: extension/asapauthextension
+      - run: go test ./...
+        working-directory: processor/priorityprocessor
       - run: make otelcontribcol
       - run: bin/otelcontribcol_linux_amd64 --version
+      - name: Validate the shared Blueprint collector configuration
+        run: bin/otelcontribcol_linux_amd64 validate --config test-config-bridges.yaml
+        env:
+          JAEGER_SBREV0_OTLP_DIAL_ADDR: localhost:4317

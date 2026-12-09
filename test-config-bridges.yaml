@@ -1,5 +1,7 @@
+# Shared by Blueprint's SockShop and Social Network wiring.
 receivers:
-  otlp/highprio:
+  # Blueprint uses this receiver name when generating the traces pipeline.
+  otlp:
     protocols:
       grpc:
         endpoint: 0.0.0.0:4317
@@ -24,15 +26,19 @@ processors:
   # exporter's sending_queue (queue_size × send_batch_size), exactly
   # like the vanilla / memory_limiter pipeline.
   #
-  # Admission matrix:
-  #   NoPressure (alloc < low)        → admit all
-  #   Low        (low ≤ alloc < mid)  → admit HP; refuse LP
-  #   Mid/High   (alloc ≥ mid)        → refuse all
+  # The LP-shedding threshold is derived each tick below soft_percentage.
+  # cp_safety_factor scales that margin: higher values protect more HP headroom.
+  # Below the derived threshold, admit all; above it, admit only HP checkpoints.
+  # At soft_percentage, refuse all. At hard_percentage, also force GC.
+  # Defaults match Blueprint's one-shot deployment scripts.
   priority:
-    low_percentage:         40
-    mid_percentage:         60
-    high_percentage:        80
+    soft_percentage:        50
+    hard_percentage:        70
+    cp_safety_factor:       1
     check_interval:         100ms
+    force_gc:               true
+    gc_soft_interval:       1s
+    gc_ultrasoft_interval:  0s
 
 exporters:
   # Debug exporter removed from the TRACES pipeline: its default
@@ -68,7 +74,7 @@ service:
 
   pipelines:
     traces:
-      receivers:  [otlp/highprio]
+      receivers:  [otlp]
       processors: [priority]
       exporters:  [otlp]
 
